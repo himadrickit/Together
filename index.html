@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our days</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=Fraunces:opsz,wght,SOFT@9..144,500..700,100&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #eaf3ec;
+    --ink: #2f4a3f;
+    --soft: #5f7d6e;
+    --tile: transparent;
+    --love: #f8d3c6;
+    --rel: #f8e8ae;
+    --heart: #e8917b;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c2822;
+      --ink: #f1f6f2;
+      --soft: #b9cfc2;
+      --tile: transparent;
+      --love: #5a3a33;
+      --rel: #54492a;
+      --heart: #f0a592;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: #1d2021;
+    color: var(--ink);
+    font-family: "Figtree", ui-rounded, "Segoe UI", system-ui, sans-serif;
+    transition: background-color .6s ease;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+  }
+  main { width: 100%; max-width: 720px; text-align: center; }
+
+  .deck {
+    position: relative;
+    width: 100%;
+    height: clamp(300px, 62vw, 380px);
+    margin-top: 28px;
+  }
+  .card {
+    position: absolute;
+    inset: 0;
+    border-radius: 36px;
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 0;
+    font: inherit;
+    color: inherit;
+    transition: transform .5s cubic-bezier(.3,.8,.3,1), opacity .5s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .card:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+  #love { background: var(--love); }
+  #rel  { background: var(--rel); }
+  .card[data-pos="0"] { z-index: 2; transform: translateY(0) scale(1) rotate(0); }
+  .card[data-pos="1"] { z-index: 1; transform: translateY(-18px) scale(.93) rotate(-2deg); opacity: .85; }
+  .card[data-pos="1"] .units, .card[data-pos="1"] .grand { visibility: hidden; }
+
+  .heart { width: 26px; height: 26px; margin-bottom: 8px; animation: beat 2.4s ease-in-out infinite; }
+  @keyframes beat {
+    0%, 100% { transform: scale(1); }
+    12% { transform: scale(1.14); }
+    24% { transform: scale(1); }
+    36% { transform: scale(1.08); }
+    48% { transform: scale(1); }
+  }
+  h2 { margin: 0; font-family: "Fraunces", Georgia, serif; font-variation-settings: "SOFT" 100, "opsz" 72; font-size: 1.7rem; font-weight: 600; letter-spacing: -.01em; }
+  .since { margin: 4px 0 24px; font-size: 1rem; font-weight: 500; color: var(--soft); }
+
+  .units { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; }
+  .unit { background: var(--tile); border-radius: 22px; padding: 18px 4px 14px; }
+  .num {
+    display: block;
+    font-family: "Fraunces", Georgia, serif;
+    font-variation-settings: "SOFT" 100, "opsz" 144;
+    font-size: clamp(1.9rem, 8.4vw, 3.8rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .label { display: block; margin-top: 8px; font-size: clamp(.75rem, 2.3vw, .95rem); font-weight: 600; color: var(--soft); }
+  .grand { margin: 20px 0 0; font-size: clamp(.85rem, 2.5vw, 1rem); font-weight: 500; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .grand b { color: var(--ink); font-weight: 700; }
+
+  .nav { margin-top: 26px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .dots { display: flex; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #a89984; opacity: .35; transition: opacity .3s, transform .3s; }
+  .dot.on { opacity: 1; transform: scale(1.25); }
+  .hint { margin: 0; font-size: .9rem; font-weight: 500; color: #a89984; }
+
+  @media (max-width: 480px) {
+    .card { border-radius: 28px; padding: 22px 12px; }
+    .units { gap: 6px; }
+    .unit { border-radius: 16px; padding: 14px 2px 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .heart { animation: none; }
+    .card, .dot { transition: none; }
+  }
+</style>
+</head>
+<body data-front="love">
+<main>
+  <div class="deck" id="deck">
+    <button class="card" id="love" data-pos="0" data-start="2026-01-24T10:00:00" aria-label="Love life counter. Press for the next card.">
+      <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--heart)" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 5 6.3 5c2.1 0 3.8 1.2 5.7 3.3C13.9 6.2 15.6 5 17.7 5 21 5 23.1 8.3 21.6 11.7 19.5 16.4 12 21 12 21z"/></svg>
+      <h2>Love life</h2>
+      <p class="since">Since 24 January 2026</p>
+      <div class="units">
+        <div class="unit"><span class="num" data-u="d">0</span><span class="label">days</span></div>
+        <div class="unit"><span class="num" data-u="h">0</span><span class="label">hours</span></div>
+        <div class="unit"><span class="num" data-u="m">0</span><span class="label">minutes</span></div>
+        <div class="unit"><span class="num" data-u="s">0</span><span class="label">seconds</span></div>
+      </div>
+      <p class="grand"><b data-u="g">0</b> minutes in total</p>
+    </button>
+
+    <button class="card" id="rel" data-pos="1" data-start="2026-03-29T16:00:00" aria-label="Relation life counter. Press for the next card.">
+      <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--heart)" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 5 6.3 5c2.1 0 3.8 1.2 5.7 3.3C13.9 6.2 15.6 5 17.7 5 21 5 23.1 8.3 21.6 11.7 19.5 16.4 12 21 12 21z"/></svg>
+      <h2>Relation life</h2>
+      <p class="since">Since 29 March 2026, 4:00 PM</p>
+      <div class="units">
+        <div class="unit"><span class="num" data-u="d">0</span><span class="label">days</span></div>
+        <div class="unit"><span class="num" data-u="h">0</span><span class="label">hours</span></div>
+        <div class="unit"><span class="num" data-u="m">0</span><span class="label">minutes</span></div>
+        <div class="unit"><span class="num" data-u="s">0</span><span class="label">seconds</span></div>
+      </div>
+      <p class="grand"><b data-u="g">0</b> minutes in total</p>
+    </button>
+  </div>
+
+  <div class="nav">
+    <div class="dots" aria-hidden="true"><span class="dot on"></span><span class="dot"></span></div>
+    <p class="hint">Tap the card to see the other one</p>
+  </div>
+</main>
+
+<script>
+  const cards = [...document.querySelectorAll(".card")];
+  const dots = [...document.querySelectorAll(".dot")];
+  const fmt = new Intl.NumberFormat();
+  const pad = n => String(n).padStart(2, "0");
+  let front = 0;
+
+  function flip() {
+    front = (front + 1) % cards.length;
+    cards.forEach((c, i) => c.dataset.pos = (i === front) ? "0" : "1");
+    dots.forEach((d, i) => d.classList.toggle("on", i === front));
+    document.body.dataset.front = cards[front].id;
+  }
+  cards.forEach(c => c.addEventListener("click", () => { if (c.dataset.pos === "0") flip(); }));
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") flip();
+  });
+
+  // Swipe support
+  let startX = null;
+  document.getElementById("deck").addEventListener("pointerdown", e => startX = e.clientX);
+  document.getElementById("deck").addEventListener("pointerup", e => {
+    if (startX !== null && Math.abs(e.clientX - startX) > 50) { flip(); suppress = true; setTimeout(() => suppress = false, 0); }
+    startX = null;
+  });
+  let suppress = false;
+  document.addEventListener("click", e => { if (suppress) e.stopPropagation(); }, true);
+
+  function update(card) {
+    const start = new Date(card.dataset.start).getTime();
+    let diff = Math.floor((Date.now() - start) / 1000);
+    if (diff < 0) diff = 0;
+    const v = {
+      d: fmt.format(Math.floor(diff / 86400)),
+      h: pad(Math.floor((diff % 86400) / 3600)),
+      m: pad(Math.floor((diff % 3600) / 60)),
+      s: pad(diff % 60),
+      g: fmt.format(Math.floor(diff / 60))
+    };
+    card.querySelectorAll("[data-u]").forEach(n => n.textContent = v[n.dataset.u]);
+  }
+  const tick = () => cards.forEach(update);
+  tick();
+  setInterval(tick, 250);
+</script>
+</body>
+</html>
